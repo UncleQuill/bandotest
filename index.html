@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bản đồ thử của Quý</title>
+  <link rel="stylesheet"
+        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <style>
+    body { margin: 0; font-family: Arial, sans-serif; }
+    h1 { margin: 16px; font-size: 22px; }
+    #map { height: 75vh; }
+  </style>
+</head>
+<body>
+  <h1>Bản đồ vùng lúa Tiền Hải</h1>
+  <div id="map"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    const diem = [20.40, 106.50];
+    const banDo = L.map('map').setView(diem, 12);
+
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+    }).addTo(banDo);
+
+    L.marker(diem).addTo(banDo)
+      .bindPopup('<b>Điểm theo dõi lúa</b><br>Vị trí minh họa tại Tiền Hải.');
+  </script>
+</body>
+</html>
