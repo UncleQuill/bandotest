@@ -3,30 +3,172 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Bản đồ thử của Quý</title>
+  <title>Bản đồ vùng lúa Tiền Hải</title>
+
   <link rel="stylesheet"
         href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
   <style>
-    body { margin: 0; font-family: Arial, sans-serif; }
-    h1 { margin: 16px; font-size: 22px; }
-    #map { height: 75vh; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      color: #193c2b;
+    }
+
+    header {
+      padding: 14px 18px;
+      background: #f3f8f2;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 22px;
+    }
+
+    header p {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    #map {
+      height: 78vh;
+      min-height: 320px;
+    }
+
+    .thong-tin {
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .thong-tin strong {
+      color: #175c35;
+    }
   </style>
 </head>
+
 <body>
-  <h1>Bản đồ vùng lúa Tiền Hải</h1>
-  <div id="map"></div>
+  <header>
+    <h1>Bản đồ vùng lúa Tiền Hải</h1>
+    <p>Rê chuột hoặc chạm vào vùng màu xanh để xem thông số minh họa.</p>
+  </header>
+
+  <div id="map" aria-label="Bản đồ tương tác vùng lúa Tiền Hải"></div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
   <script>
-    const diem = [20.40, 106.50];
-    const banDo = L.map('map').setView(diem, 12);
+    // 1. Tạo bản đồ và thêm nền đường sá.
+    const banDo = L.map('map').setView([20.40, 106.50], 14);
 
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+      maxZoom: 19,
+      attribution:
+        '&copy; <a href="https://www.openstreetmap.org/copyright">' +
+        'OpenStreetMap</a>'
     }).addTo(banDo);
 
-    L.marker(diem).addTo(banDo)
-      .bindPopup('<b>Điểm theo dõi lúa</b><br>Vị trí minh họa tại Tiền Hải.');
+    // 2. Giữ lại ghim xanh từ bài thử đầu tiên.
+    const diemTheoDoi = [20.40, 106.50];
+
+    L.marker(diemTheoDoi)
+      .addTo(banDo)
+      .bindPopup('Điểm theo dõi lúa minh họa tại Tiền Hải.');
+
+    // 3. Dữ liệu để thử giao diện.
+    // Mỗi cặp tọa độ có dạng [vĩ độ, kinh độ].
+    // Các đỉnh được liệt kê lần lượt theo đường bao của từng vùng.
+    const cacVungLua = [
+      {
+        ten: 'Vùng lúa minh họa 01',
+        vu: 'Mùa 2024',
+        giaiDoan: 'Làm đòng',
+        mua24h: 35,
+        toaDo: [
+          [20.4010, 106.4980],
+          [20.4010, 106.4990],
+          [20.4004, 106.4990],
+          [20.4004, 106.4980]
+        ]
+      },
+      {
+        ten: 'Vùng lúa minh họa 02',
+        vu: 'Mùa 2024',
+        giaiDoan: 'Trỗ bông',
+        mua24h: 28,
+        toaDo: [
+          [20.4002, 106.4984],
+          [20.4003, 106.4993],
+          [20.3997, 106.4995],
+          [20.3996, 106.4986]
+        ]
+      }
+    ];
+
+    // 4. Chọn màu khi xem bình thường và khi rê chuột vào.
+    const mauThuong = {
+      color: '#176b36',
+      weight: 2,
+      fillColor: '#55b867',
+      fillOpacity: 0.55
+    };
+
+    const mauNoiBat = {
+      color: '#104624',
+      weight: 4,
+      fillColor: '#269746',
+      fillOpacity: 0.8
+    };
+
+    // Gom các vùng vào một lớp để có thể bật hoặc tắt cùng lúc.
+    const lopVungLua = L.featureGroup().addTo(banDo);
+
+    // 5. Vẽ từng vùng và gắn thông số riêng của vùng đó.
+    for (const vung of cacVungLua) {
+      const khoanhLua = L.polygon(vung.toaDo, mauThuong)
+        .addTo(lopVungLua);
+
+      const noiDung = `
+        <div class="thong-tin">
+          <strong>${vung.ten}</strong><br>
+          Vụ lúa: ${vung.vu}<br>
+          Giai đoạn: ${vung.giaiDoan}<br>
+          Mưa trong 24 giờ: ${vung.mua24h} mm<br>
+          <small>Số liệu minh họa</small>
+        </div>
+      `;
+
+      // Máy tính: ô thông tin đi theo con trỏ.
+      khoanhLua.bindTooltip(noiDung, {
+        sticky: true,
+        direction: 'auto',
+        opacity: 0.97
+      });
+
+      // Điện thoại: chạm vào vùng để mở ô thông tin.
+      khoanhLua.bindPopup(noiDung);
+
+      khoanhLua.on('mouseover', function () {
+        this.setStyle(mauNoiBat);
+      });
+
+      khoanhLua.on('mouseout', function () {
+        this.setStyle(mauThuong);
+      });
+    }
+
+    // 6. Thêm nút bật/tắt lớp và mở bản đồ vừa đủ thấy cả hai vùng lẫn ghim.
+    L.control.layers({}, {
+      'Vùng lúa minh họa': lopVungLua
+    }, {
+      collapsed: false
+    }).addTo(banDo);
+
+    const khungHienThi = lopVungLua.getBounds().extend(diemTheoDoi);
+    banDo.fitBounds(khungHienThi, {
+      padding: [35, 35],
+      maxZoom: 17
+    });
   </script>
 </body>
 </html>
