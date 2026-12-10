@@ -1,174 +1,154 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Bản đồ vùng lúa Tiền Hải</title>
-
-  <link rel="stylesheet"
-        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-
-  <style>
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      color: #193c2b;
-    }
-
-    header {
-      padding: 14px 18px;
-      background: #f3f8f2;
-    }
-
-    h1 {
-      margin: 0 0 6px;
-      font-size: 22px;
-    }
-
-    header p {
-      margin: 0;
-      font-size: 14px;
-      line-height: 1.5;
-    }
-
-    #map {
-      height: 78vh;
-      min-height: 320px;
-    }
-
-    .thong-tin {
-      font-size: 14px;
-      line-height: 1.6;
-    }
-
-    .thong-tin strong {
-      color: #175c35;
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tiền Hải · Theo dõi vùng lúa</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+* {box-sizing:border-box}
+body {margin:0;color:#17372e;background:#f4f6ef;font:16px/1.5 system-ui,sans-serif}
+header {padding:14px 4%;background:#183f35;color:white}
+h1 {font-size:clamp(19px,3vw,27px);margin:0}
+main {display:grid;grid-template-columns:minmax(0,1fr) minmax(270px,330px)}
+#map {height:calc(100vh - 70px);min-height:450px;background:#cad6cb}
+aside {padding:20px;background:#fff}
+h2 {font-size:20px;margin:12px 0}
+button,select {font:inherit;padding:6px 10px;border:1px solid #abc1b6;border-radius:5px;background:white;color:#17372e}
+button {cursor:pointer}
+label {display:block;font-weight:600;margin-bottom:4px}
+.metric {margin:12px 0;padding:8px 0;border-bottom:1px solid #dae4dd}
+small,#status,#window {display:block;color:#476457;margin:8px 0}
+a {color:#195b48}
+@media(max-width:720px){main{display:block}#map{height:52vh;min-height:320px}aside{padding:16px}}
+</style>
 </head>
-
 <body>
-  <header>
-    <h1>Bản đồ vùng lúa Tiền Hải</h1>
-    <p>Rê chuột hoặc chạm vào vùng màu xanh để xem thông số minh họa.</p>
-  </header>
-
-  <div id="map" aria-label="Bản đồ tương tác vùng lúa Tiền Hải"></div>
-
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-
-  <script>
-    // 1. Tạo bản đồ và thêm nền đường sá.
-    const banDo = L.map('map').setView([20.40, 106.50], 14);
-
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 19,
-      attribution:
-        '&copy; <a href="https://www.openstreetmap.org/copyright">' +
-        'OpenStreetMap</a>'
-    }).addTo(banDo);
-
-    // 2. Giữ lại ghim xanh từ bài thử đầu tiên.
-    const diemTheoDoi = [20.40, 106.50];
-
-    L.marker(diemTheoDoi)
-      .addTo(banDo)
-      .bindPopup('Điểm theo dõi lúa minh họa tại Tiền Hải.');
-
-    // 3. Dữ liệu để thử giao diện.
-    // Mỗi cặp tọa độ có dạng [vĩ độ, kinh độ].
-    // Các đỉnh được liệt kê lần lượt theo đường bao của từng vùng.
-    const cacVungLua = [
-      {
-        ten: 'Vùng lúa minh họa 01',
-        vu: 'Mùa 2024',
-        giaiDoan: 'Làm đòng',
-        mua24h: 35,
-        toaDo: [
-          [20.4010, 106.4980],
-          [20.4010, 106.4990],
-          [20.4004, 106.4990],
-          [20.4004, 106.4980]
-        ]
-      },
-      {
-        ten: 'Vùng lúa minh họa 02',
-        vu: 'Mùa 2024',
-        giaiDoan: 'Trỗ bông',
-        mua24h: 28,
-        toaDo: [
-          [20.4002, 106.4984],
-          [20.4003, 106.4993],
-          [20.3997, 106.4995],
-          [20.3996, 106.4986]
-        ]
-      }
-    ];
-
-    // 4. Chọn màu khi xem bình thường và khi rê chuột vào.
-    const mauThuong = {
-      color: '#176b36',
-      weight: 2,
-      fillColor: '#55b867',
-      fillOpacity: 0.55
-    };
-
-    const mauNoiBat = {
-      color: '#104624',
-      weight: 4,
-      fillColor: '#269746',
-      fillOpacity: 0.8
-    };
-
-    // Gom các vùng vào một lớp để có thể bật hoặc tắt cùng lúc.
-    const lopVungLua = L.featureGroup().addTo(banDo);
-
-    // 5. Vẽ từng vùng và gắn thông số riêng của vùng đó.
-    for (const vung of cacVungLua) {
-      const khoanhLua = L.polygon(vung.toaDo, mauThuong)
-        .addTo(lopVungLua);
-
-      const noiDung = `
-        <div class="thong-tin">
-          <strong>${vung.ten}</strong><br>
-          Vụ lúa: ${vung.vu}<br>
-          Giai đoạn: ${vung.giaiDoan}<br>
-          Mưa trong 24 giờ: ${vung.mua24h} mm<br>
-          <small>Số liệu minh họa</small>
-        </div>
-      `;
-
-      // Máy tính: ô thông tin đi theo con trỏ.
-      khoanhLua.bindTooltip(noiDung, {
-        sticky: true,
-        direction: 'auto',
-        opacity: 0.97
-      });
-
-      // Điện thoại: chạm vào vùng để mở ô thông tin.
-      khoanhLua.bindPopup(noiDung);
-
-      khoanhLua.on('mouseover', function () {
-        this.setStyle(mauNoiBat);
-      });
-
-      khoanhLua.on('mouseout', function () {
-        this.setStyle(mauThuong);
-      });
-    }
-
-    // 6. Thêm nút bật/tắt lớp và mở bản đồ vừa đủ thấy cả hai vùng lẫn ghim.
-    L.control.layers({}, {
-      'Vùng lúa minh họa': lopVungLua
-    }, {
-      collapsed: false
-    }).addTo(banDo);
-
-    const khungHienThi = lopVungLua.getBounds().extend(diemTheoDoi);
-    banDo.fitBounds(khungHienThi, {
-      padding: [35, 35],
-      maxZoom: 17
+<header><h1>Tiền Hải · Theo dõi vùng lúa</h1></header>
+<main>
+<div id="map" aria-label="Bản đồ vùng lúa minh họa"></div>
+<aside>
+<label for="region">Vùng đang xem</label><select id="region"></select>
+<p>Đường viền xanh là ranh giới minh họa. Rê chuột để xem nhanh hoặc chạm để chọn vùng.</p>
+<h2>Thời tiết khu vực</h2>
+<div class="metric">Nhiệt độ <strong id="temp">—</strong></div>
+<div class="metric">Độ ẩm <strong id="hum">—</strong></div>
+<div class="metric">Tổng giáng thủy dự báo trong 24 giờ <strong id="rain">—</strong></div>
+<small id="window"></small>
+<small id="valid"></small>
+<p id="status" role="status"></p>
+<button id="refresh" type="button">Kiểm tra lại</button>
+<p><small>Hai vùng gần nhau dùng chung điểm thời tiết đại diện 20,40°B · 106,50°Đ. Giờ Việt Nam. Dữ liệu mô hình từ <a href="https://open-meteo.com/">Open-Meteo</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Tổng 24 giờ do trang tính từ dữ liệu giờ.</small></p>
+</aside>
+</main>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+'use strict';
+const el = id => document.getElementById(id);
+const map = L.map('map');
+const imagery = L.tileLayer(
+  'https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2024_3857/default/GoogleMapsCompatible/{z}/{y}/{x}.jpg',
+  {maxNativeZoom:14,maxZoom:19,attribution:'<a href="https://cloudless.eox.at/">EOxCloudless</a> by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2024)'}
+).addTo(map);
+const streets = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{
+  maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'
+});
+const rice = L.featureGroup().addTo(map);
+const pin = L.marker([20.40,106.50]).addTo(map).bindPopup('Điểm đại diện lấy thời tiết khu vực');
+L.control.layers({'Ảnh vệ tinh 2024':imagery,'Đường phố':streets},{'Vùng minh họa':rice,'Điểm thời tiết':pin}).addTo(map);
+L.control.scale({imperial:false}).addTo(map);
+const regions = [
+  {name:'Vùng minh họa 01',ring:[[20.4010,106.4980],[20.4010,106.4990],[20.4004,106.4990],[20.4004,106.4980]]},
+  {name:'Vùng minh họa 02',ring:[[20.4002,106.4984],[20.4003,106.4993],[20.3997,106.4995],[20.3996,106.4986]]}
+];
+let weather = null;
+let busy = false;
+let attempt = 0;
+let lastSuccess = 0;
+let failed = false;
+const viTime = new Intl.DateTimeFormat('vi-VN',{
+  timeZone:'Asia/Ho_Chi_Minh',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false
+});
+const when = seconds => viTime.format(new Date(seconds*1000));
+const show = (value,unit) => Number.isFinite(value) ? value.toLocaleString('vi-VN',{maximumFractionDigits:1})+' '+unit : 'Chưa có dữ liệu';
+function tooltip(region) {
+  if (!weather) return '<b>'+region.name+'</b><br>Thời tiết: '+(busy?'đang tải':'chưa có dữ liệu');
+  return '<b>'+region.name+'</b><br>'+show(weather.temp,'°C')+' · Độ ẩm '+show(weather.hum,'%')+
+    '<br>Giáng thủy 24 giờ: '+show(weather.rain,'mm')+'<br>Dữ liệu lúc '+when(weather.time)+(failed?' · bản lưu':'');
+}
+const baseStyle = {color:'#126737',weight:3,fillColor:'#74ed84',fillOpacity:0.27};
+regions.forEach((region,i)=>{
+  const layer = L.polygon(region.ring,baseStyle).addTo(rice);
+  region.layer = layer;
+  layer.bindTooltip(()=>tooltip(region),{sticky:true});
+  layer.on('mouseover',()=>layer.setStyle({weight:5,fillOpacity:0.5}));
+  layer.on('mouseout',()=>layer.setStyle(baseStyle));
+  layer.on('click',()=>{
+    el('region').value = String(i);
+    layer.openTooltip();
+  });
+  el('region').add(new Option(region.name,String(i)));
+});
+map.fitBounds(rice.getBounds().extend(pin.getLatLng()),{padding:[32,32],maxZoom:16});
+el('region').onchange = ()=>{
+  const layer = regions[Number(el('region').value)].layer;
+  rice.addTo(map);
+  map.fitBounds(layer.getBounds(),{padding:[40,40],maxZoom:16});
+  layer.openTooltip();
+};
+function render() {
+  el('temp').textContent = show(weather?.temp,'°C');
+  el('hum').textContent = show(weather?.hum,'%');
+  el('rain').textContent = show(weather?.rain,'mm');
+  el('window').textContent = weather ? 'Khung dự báo: '+when(weather.start)+' → '+when(weather.start+86400) : '';
+  el('valid').textContent = weather ? 'Thời điểm dữ liệu mô hình: '+when(weather.time) : '';
+  el('status').textContent = busy ? 'Đang lấy thời tiết…' :
+    failed ? (weather?'Mất kết nối hoặc nguồn lỗi. Đang hiện bản lấy lúc '+when(lastSuccess/1000):'Chưa lấy được thời tiết. Hãy thử lại.') :
+    'Kiểm tra gần nhất: '+when(lastSuccess/1000)+' · Tự kiểm tra sau 15 phút.';
+  el('refresh').disabled = busy;
+  for (const region of regions) region.layer.setTooltipContent(()=>tooltip(region));
+}
+async function update() {
+  if (busy) return;
+  busy = true;
+  attempt = Date.now();
+  render();
+  try {
+    const query = new URLSearchParams({
+      latitude:'20.40',longitude:'106.50',current:'temperature_2m,relative_humidity_2m',
+      hourly:'precipitation',forecast_days:'3',timeformat:'unixtime',timezone:'Asia/Ho_Chi_Minh'
     });
-  </script>
+    const response = await fetch('https://api.open-meteo.com/v1/forecast?'+query,{
+      cache:'no-store',signal:AbortSignal.timeout(20000)
+    });
+    if (!response.ok) throw Error('HTTP '+response.status);
+    const {current,hourly} = await response.json();
+    if (!Number.isFinite(current?.time)) throw Error('Thiếu thời điểm');
+    // Lượng giáng thủy mỗi giờ ứng với giờ kết thúc khoảng tích lũy.
+    const start = Math.ceil(current.time/3600)*3600;
+    const first = hourly.time.indexOf(start+3600);
+    const values = first<0 ? [] : hourly.precipitation.slice(first,first+24);
+    const complete = values.length===24 && values.every((n,i)=>
+      Number.isFinite(n) && hourly.time[first+i]===start+(i+1)*3600
+    );
+    weather = {time:current.time,temp:current.temperature_2m,hum:current.relative_humidity_2m,
+      start,rain:complete?values.reduce((sum,n)=>sum+n,0):null};
+    failed = false;
+    lastSuccess = Date.now();
+  } catch {
+    failed = true;
+  } finally {
+    busy = false;
+    render();
+  }
+}
+const interval = 15*60*1000;
+el('refresh').onclick = update;
+setInterval(()=>{if (!document.hidden) update();},interval);
+document.addEventListener('visibilitychange',()=>{
+  if (!document.hidden && Date.now()-attempt>=interval) update();
+});
+update();
+</script>
 </body>
 </html>
