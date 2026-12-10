@@ -2,153 +2,258 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tiền Hải · Theo dõi vùng lúa</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123d31">
+<title>Lúa Atlas · Tiền Hải</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
-* {box-sizing:border-box}
-body {margin:0;color:#17372e;background:#f4f6ef;font:16px/1.5 system-ui,sans-serif}
-header {padding:14px 4%;background:#183f35;color:white}
-h1 {font-size:clamp(19px,3vw,27px);margin:0}
-main {display:grid;grid-template-columns:minmax(0,1fr) minmax(270px,330px)}
-#map {height:calc(100vh - 70px);min-height:450px;background:#cad6cb}
-aside {padding:20px;background:#fff}
-h2 {font-size:20px;margin:12px 0}
-button,select {font:inherit;padding:6px 10px;border:1px solid #abc1b6;border-radius:5px;background:white;color:#17372e}
-button {cursor:pointer}
-label {display:block;font-weight:600;margin-bottom:4px}
-.metric {margin:12px 0;padding:8px 0;border-bottom:1px solid #dae4dd}
-small,#status,#window {display:block;color:#476457;margin:8px 0}
-a {color:#195b48}
-@media(max-width:720px){main{display:block}#map{height:52vh;min-height:320px}aside{padding:16px}}
-</style>
-</head>
+:root{--ink:#142f25;--leaf:#205c43;--sage:#e7f0da;--line:#dbe2d6;--muted:#55695e;--paper:#f6f7f1;--mono:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,sans-serif}
+header{min-height:68px;background:#143b30;display:flex;align-items:center;justify-content:space-between;padding:12px clamp(16px,3vw,52px);color:white;gap:12px}
+.brand,.mast,.status,.tools,.inline,.legend,.focus,.notes summary{display:flex;align-items:center}
+.brand{gap:11px;font-size:21px;letter-spacing:-.8px;font-weight:700}.brand small{margin-left:10px;padding-left:18px;border-left:1px solid #678377;color:#dcebdc;font-size:13px;font-weight:500;letter-spacing:0}
+.mark{display:grid;align-content:center;gap:3px;background:#ceeaa4;width:34px;height:34px;border-radius:10px;overflow:hidden;transform:rotate(-1deg)}
+.mark i{display:block;height:3px;width:25px;background:#21543b;transform:rotate(-26deg);border-radius:9px;margin-left:5px}
+.status{gap:8px;font-size:13px;color:#ecf1e8}.dot{width:8px;height:8px;border-radius:100%;background:#f2cb79}.dot[data-state=ok]{background:#b5e88f}.dot[data-state=error]{background:#ffa775}
+main{max-width:1790px;margin:auto;padding:24px clamp(12px,2.8vw,50px) 20px}
+.mast{justify-content:space-between;margin:0 0 20px;gap:12px}.mast h1{font-size:clamp(25px,2.15vw,38px);font-weight:640;line-height:1.15;letter-spacing:-1.3px;margin:0}
+.mast p{margin:5px 0 0;color:var(--muted);font-size:14px}.coords{font:13px var(--mono);color:var(--muted)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(305px,27vw,400px);gap:16px;align-items:start}
+.panel,.mapcard{border-radius:16px;background:#fff;border:1px solid var(--line);overflow:hidden}.tools{padding:12px 15px;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.tools label,.selector label{font-size:13px;font-weight:650}
+select,button{font:inherit;color:inherit}button,select,summary{cursor:pointer}
+select{padding:6px;border-radius:7px;border:1px solid var(--line);background:white;font-size:13px;max-width:100%}
+.inline{gap:7px;flex-wrap:wrap}.overlays{position:relative}.overlays summary{font-size:13px;font-weight:650;cursor:pointer}
+.overlays[open] .choices{position:absolute;z-index:1200;right:0;top:28px;background:white;padding:12px;border:1px solid var(--line);box-shadow:0 6px 16px #193e2826;border-radius:9px;width:max-content}.choices label{display:block;padding:4px}
+#map{height:clamp(460px,65vh,830px);background:#dce4d7;isolation:isolate}.mapwrap{position:relative}
+.mapmessage{position:absolute;bottom:39px;left:12px;max-width:calc(100% - 24px);z-index:500;background:#fff7e4;border-radius:7px;padding:6px 10px;font-size:12px}
+.legend{gap:18px;padding:11px 16px;flex-wrap:wrap;font-size:12px;color:var(--muted)}.legend span{display:inline-flex;align-items:center;gap:6px}
+.swatch{width:14px;height:11px;border:2px solid #347942;background:#c1e794;border-radius:2px}.point{display:inline-block;width:10px;height:10px;background:#266c9b;border:2px solid white;border-radius:50%;box-shadow:0 0 0 1px #266c9b}
+.sidebar{display:grid;gap:12px}.panel{padding:17px 19px}.selector{display:flex;align-items:center;justify-content:space-between;gap:7px}.selector select{max-width:175px}
+h2{font-size:18px;margin:0;font-weight:650;letter-spacing:-.4px}
+.wx{background:#173e32;color:white;border:0}.wx h2{color:#cfe6c5;font-size:15px}.temperature{font-size:clamp(44px,4vw,66px);line-height:1.1;letter-spacing:-3px;font-weight:550;margin:8px 0}.temperature small{font-size:26px;letter-spacing:0;vertical-align:top;color:#b7d8b4}
+.wx p{margin:5px 0 0;font-size:12px;color:#d5e4d8}.measures{display:flex;gap:26px;border-top:1px solid #476558;margin-top:12px;padding-top:10px}.measures span{display:block;font-size:12px;color:#d3e6d9}.measures b{font-size:17px}
+.total{font-size:26px;font-weight:650;color:var(--leaf);letter-spacing:-.8px;margin:4px 0}.sub,.tick,.notes,.timestamps{font-size:12px;color:var(--muted)}.sub{margin:1px 0 9px}.tick{display:flex;justify-content:space-between;gap:5px;font:11px var(--mono)}
+.chart{height:64px;display:flex;align-items:end;gap:2px;margin:10px 0 4px;border-bottom:1px solid #bbcab9;background:repeating-linear-gradient(to top,transparent 0 20px,#eff2ec 20px 21px)}.bar{flex:1;background:#427d68;border-radius:3px 3px 0 0;min-width:0}.bar.missing{background:#aeb7b3}
+button.action{border:1px solid #c6d5c9;border-radius:7px;background:white;padding:5px 10px;font-weight:600;font-size:12px}button:disabled{opacity:.55}
+:focus-visible{outline:3px solid #438bb2;outline-offset:2px}
+.notes summary{justify-content:space-between;font-weight:650;font-size:14px;color:var(--ink);list-style:none}.notes summary:after{content:'+'}.notes[open] summary:after{content:'−'}
+.notes p{margin:8px 0}.notes a{color:#206148}.timestamps{margin:7px 0}.foot{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.leaflet-tooltip{border:0;border-radius:8px;padding:8px 11px;line-height:1.55;box-shadow:0 3px 15px #192b2744;color:var(--ink)}.leaflet-control.leaflet-bar{border:0;border-radius:8px;overflow:hidden}.station{background:#276d9a;border:3px solid white;border-radius:50%;box-shadow:0 0 0 2px #29596d}
+@media(max-width:830px){main{padding:16px 12px}.layout{grid-template-columns:1fr}.mast{margin-bottom:14px}.sidebar{grid-template-columns:repeat(2,minmax(0,1fr))}.regionpanel,.notes{grid-column:1/-1}#map{height:51vh;min-height:305px}}
+@media(max-width:560px){.brand small,.coords{display:none}.sidebar{grid-template-columns:minmax(0,1fr)}header{min-height:54px}.tools{padding:9px;gap:5px}.tools .inline{gap:4px}.tools label{font-size:12px}.legend{gap:10px;padding:8px 10px}.status{font-size:12px}.mapcard,.panel{border-radius:12px}.leaflet-control-attribution{max-width:72vw;line-height:1.2}.panel{padding:14px 16px}}
+</style></head>
 <body>
-<header><h1>Tiền Hải · Theo dõi vùng lúa</h1></header>
-<main>
-<div id="map" aria-label="Bản đồ vùng lúa minh họa"></div>
-<aside>
-<label for="region">Vùng đang xem</label><select id="region"></select>
-<p>Đường viền xanh là ranh giới minh họa. Rê chuột để xem nhanh hoặc chạm để chọn vùng.</p>
-<h2>Thời tiết khu vực</h2>
-<div class="metric">Nhiệt độ <strong id="temp">—</strong></div>
-<div class="metric">Độ ẩm <strong id="hum">—</strong></div>
-<div class="metric">Tổng giáng thủy dự báo trong 24 giờ <strong id="rain">—</strong></div>
-<small id="window"></small>
-<small id="valid"></small>
-<p id="status" role="status"></p>
-<button id="refresh" type="button">Kiểm tra lại</button>
-<p><small>Hai vùng gần nhau dùng chung điểm thời tiết đại diện 20,40°B · 106,50°Đ. Giờ Việt Nam. Dữ liệu mô hình từ <a href="https://open-meteo.com/">Open-Meteo</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Tổng 24 giờ do trang tính từ dữ liệu giờ.</small></p>
-</aside>
-</main>
+<header><div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>Lúa Atlas <small>WebGIS nông nghiệp</small></div>
+<div class="status" role="status"><i class="dot" id="dot"></i><span id="status">Đang tải thời tiết…</span></div></header>
+<main><div class="mast"><div><h1>Vùng lúa Tiền Hải</h1><p>Bản đồ theo dõi thời tiết khu vực</p></div><span class="coords">20,40°B &nbsp; 106,50°Đ</span></div>
+<div class="layout"><section class="mapcard" aria-label="Bản đồ Tiền Hải">
+<div class="tools"><div class="inline"><label for="base">Nền bản đồ</label><select id="base">
+<option value="imagery">Ảnh chi tiết · Esri</option><option value="historic">Sentinel-2 · 2024</option><option value="streets">Đường phố</option></select></div>
+<div class="inline"><button class="action" id="home" type="button">Toàn vùng</button>
+<details class="overlays"><summary>Lớp hiển thị</summary><div class="choices"><label><input type="checkbox" id="areas" checked> Vùng lúa minh họa</label><label><input type="checkbox" id="station" checked> Điểm thời tiết</label></div></details></div></div>
+<div class="mapwrap"><div id="map" aria-label="Bản đồ tương tác"></div><span class="mapmessage" id="mapmsg" hidden></span></div>
+<div class="legend"><span><i class="swatch"></i>Vùng lúa minh họa</span><span><i class="point"></i>Điểm thời tiết đại diện</span></div></section>
+<aside class="sidebar"><section class="panel regionpanel selector"><label for="region">Vùng đang chọn</label><select id="region"></select></section>
+<section class="panel wx"><h2>Thời tiết khu vực</h2><div class="temperature"><span id="temp">—</span> <small>°C</small></div><p id="valid">Đang lấy thời điểm dữ liệu</p>
+<div class="measures"><div><span>Độ ẩm</span><b id="hum">—</b></div><div><span>Tốc độ gió</span><b id="wind">—</b></div></div></section>
+<section class="panel"><h2>Giáng thủy 24 giờ tới</h2><div class="total" id="rain">—</div><div class="sub" id="window">Chờ dự báo theo giờ</div>
+<div id="chart" class="chart" role="img" aria-label="Chưa có số liệu theo giờ"></div><div class="tick"><span id="from"></span><span id="to"></span></div>
+<details class="notes"><summary>Chi tiết từng giờ</summary><div id="hourlist">Chưa có dữ liệu.</div></details></section>
+<section class="panel notes"><details><summary>Nguồn và phạm vi dữ liệu</summary>
+<p>Hai khoanh xanh minh họa thao tác chọn vùng. Cả hai dùng chung điểm mô hình 20,40°B · 106,50°Đ. Thời gian hiển thị theo giờ Việt Nam.</p>
+<p>Nguồn thời tiết: <a href="https://open-meteo.com/">Open-Meteo</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Tổng 24 giờ tính từ 24 khoảng tích lũy theo giờ. Ảnh Esri dùng để định vị; Sentinel-2 là ảnh tổng hợp năm 2024.</p></details>
+<div class="foot"><div class="timestamps" id="last">Tự kiểm tra mỗi 15 phút</div><button class="action" id="refresh" type="button">Cập nhật</button></div></section></aside></div></main>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 'use strict';
 const el = id => document.getElementById(id);
-const map = L.map('map');
-const imagery = L.tileLayer(
-  'https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2024_3857/default/GoogleMapsCompatible/{z}/{y}/{x}.jpg',
-  {maxNativeZoom:14,maxZoom:19,attribution:'<a href="https://cloudless.eox.at/">EOxCloudless</a> by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2024)'}
-).addTo(map);
-const streets = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{
-  maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'
-});
-const rice = L.featureGroup().addTo(map);
-const pin = L.marker([20.40,106.50]).addTo(map).bindPopup('Điểm đại diện lấy thời tiết khu vực');
-L.control.layers({'Ảnh vệ tinh 2024':imagery,'Đường phố':streets},{'Vùng minh họa':rice,'Điểm thời tiết':pin}).addTo(map);
-L.control.scale({imperial:false}).addTo(map);
+const fmt = new Intl.NumberFormat('vi-VN',{maximumFractionDigits:1});
+const local = new Intl.DateTimeFormat('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit',hourCycle:'h23'});
+const hour = new Intl.DateTimeFormat('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+const dateAt = t => new Date(t*1000);
+const when = t => local.format(dateAt(t));
+const time = t => hour.format(dateAt(t));
+const number = (v,unit='') => Number.isFinite(v) ? fmt.format(v)+unit : '—';
 const regions = [
   {name:'Vùng minh họa 01',ring:[[20.4010,106.4980],[20.4010,106.4990],[20.4004,106.4990],[20.4004,106.4980]]},
   {name:'Vùng minh họa 02',ring:[[20.4002,106.4984],[20.4003,106.4993],[20.3997,106.4995],[20.3996,106.4986]]}
 ];
-let weather = null;
-let busy = false;
-let attempt = 0;
-let lastSuccess = 0;
-let failed = false;
-const viTime = new Intl.DateTimeFormat('vi-VN',{
-  timeZone:'Asia/Ho_Chi_Minh',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false
+let weather=null, busy=false, failed=false, attempt=0, lastSuccess=0;
+const interval=15*60*1000;
+const cacheKey='lua-atlas.tienhai.forecast.v2';
+// Bản lưu chỉ dùng trong vòng 24 giờ và luôn có thời gian dữ liệu bên cạnh.
+try {
+  const saved=JSON.parse(localStorage.getItem(cacheKey));
+  if(saved && saved.stamp<=Date.now() && Date.now()-saved.stamp<86400000 &&
+    Number.isFinite(saved.data?.time) && Number.isFinite(saved.data.start) && saved.data.hours?.length===24){
+    weather=saved.data;
+    lastSuccess=saved.stamp;
+  }
+} catch { /* Chế độ riêng tư có thể khóa bộ nhớ trình duyệt. */ }
+
+const map=L.map('map',{zoomControl:false});
+L.control.zoom({position:'topleft',zoomInTitle:'Phóng to',zoomOutTitle:'Thu nhỏ'}).addTo(map);
+L.control.scale({imperial:false}).addTo(map);
+const historic=L.tileLayer('https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2024_3857/default/GoogleMapsCompatible/{z}/{y}/{x}.jpg',{
+  maxNativeZoom:14,maxZoom:19,attribution:'<a href="https://cloudless.eox.at/">EOxCloudless</a> by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2024)'
 });
-const when = seconds => viTime.format(new Date(seconds*1000));
-const show = (value,unit) => Number.isFinite(value) ? value.toLocaleString('vi-VN',{maximumFractionDigits:1})+' '+unit : 'Chưa có dữ liệu';
-function tooltip(region) {
-  if (!weather) return '<b>'+region.name+'</b><br>Thời tiết: '+(busy?'đang tải':'chưa có dữ liệu');
-  return '<b>'+region.name+'</b><br>'+show(weather.temp,'°C')+' · Độ ẩm '+show(weather.hum,'%')+
-    '<br>Giáng thủy 24 giờ: '+show(weather.rain,'mm')+'<br>Dữ liệu lúc '+when(weather.time)+(failed?' · bản lưu':'');
+const streets=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{
+  maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'
+});
+const backgrounds={streets,historic};
+let base=null;
+let manualBase=false;
+function mapMessage(text){
+  el('mapmsg').textContent=text;
+  el('mapmsg').hidden=!text;
 }
-const baseStyle = {color:'#126737',weight:3,fillColor:'#74ed84',fillOpacity:0.27};
-regions.forEach((region,i)=>{
-  const layer = L.polygon(region.ring,baseStyle).addTo(rice);
-  region.layer = layer;
-  layer.bindTooltip(()=>tooltip(region),{sticky:true});
-  layer.on('mouseover',()=>layer.setStyle({weight:5,fillOpacity:0.5}));
-  layer.on('mouseout',()=>layer.setStyle(baseStyle));
-  layer.on('click',()=>{
-    el('region').value = String(i);
-    layer.openTooltip();
+function setBase(name){
+  if (!backgrounds[name]) return;
+  if(base) base.remove();
+  base=backgrounds[name];
+  base.addTo(map);
+  el('base').value=name;
+  mapMessage('');
+}
+function watchTiles(layer){
+  let errors=0,loaded=0;
+  layer.on('loading',()=>{errors=0;loaded=0;});
+  layer.on('tileload',()=>loaded++);
+  layer.on('tileerror',()=>errors++);
+  layer.on('load',()=>{
+    if(layer===base && errors && !loaded) mapMessage('Ảnh nền chưa tải được. Hãy thử chọn nền khác.');
+    else if(layer===base && loaded) mapMessage('');
   });
+}
+Object.values(backgrounds).forEach(watchTiles);
+el('base').options[0].disabled=true;
+el('base').onchange=()=>{manualBase=true;setBase(el('base').value);};
+setBase('streets');
+// Tải riêng plugin ảnh để bảng thời tiết vẫn chạy khi dịch vụ ảnh phản hồi chậm.
+const esriScript=document.createElement('script');
+esriScript.src='https://unpkg.com/esri-leaflet@3.0.19/dist/esri-leaflet.js';
+esriScript.onload=()=>{
+  if(!L.esri?.basemapLayer) return;
+  backgrounds.imagery=L.esri.basemapLayer('Imagery',{maxZoom:19});
+  watchTiles(backgrounds.imagery);
+  el('base').options[0].disabled=false;
+  if(!manualBase) setBase('imagery');
+};
+esriScript.onerror=()=>mapMessage('Ảnh Esri chưa tải được. Anh có thể chọn nền Sentinel-2 hoặc đường phố.');
+document.head.append(esriScript);
+const rice=L.featureGroup().addTo(map);
+const pin=L.marker([20.40,106.50],{
+  icon:L.divIcon({className:'station',iconSize:[18,18],iconAnchor:[9,9]}),
+  title:'Điểm thời tiết đại diện'
+}).addTo(map).bindPopup('Điểm thời tiết đại diện<br>20,40°B · 106,50°Đ');
+let chosen=0;
+function tip(region){
+  const temp=number(weather?.temp,' °C'),hum=number(weather?.hum,' %'),rain=number(weather?.rain,' mm');
+  return '<strong>'+region.name+'</strong><br>'+temp+' · Độ ẩm '+hum+'<br>Giáng thủy 24 giờ: '+rain+
+    (weather?'<br>'+when(weather.time)+(failed?' · bản lưu':''):'<br>Chưa có dữ liệu');
+}
+function paint(i,hover=false){
+  const active=chosen===i;
+  regions[i].layer.setStyle({color:hover?'#fff6a8':active?'#d5ff81':'#84e6a9',
+    weight:hover?5:active?4:3,fillColor:active?'#a5df61':'#57ca85',fillOpacity:hover?.38:active?.22:.12});
+}
+function selectRegion(i,zoom){
+  chosen=i;el('region').value=String(i);
+  regions.forEach((_,j)=>paint(j));
+  const layer=regions[i].layer;
+  layer.bringToFront();
+  if(zoom){
+    el('areas').checked=true;rice.addTo(map);
+    map.fitBounds(layer.getBounds(),{padding:[40,40],maxZoom:17});
+  }
+  layer.openTooltip(layer.getBounds().getCenter());
+}
+regions.forEach((region,i)=>{
+  region.layer=L.polygon(region.ring).addTo(rice).bindTooltip(()=>tip(region),{sticky:true});
+  paint(i);
+  region.layer.on('mouseover',()=>paint(i,true)).on('mouseout',()=>paint(i));
+  region.layer.on('click',()=>selectRegion(i,false));
   el('region').add(new Option(region.name,String(i)));
 });
-map.fitBounds(rice.getBounds().extend(pin.getLatLng()),{padding:[32,32],maxZoom:16});
-el('region').onchange = ()=>{
-  const layer = regions[Number(el('region').value)].layer;
-  rice.addTo(map);
-  map.fitBounds(layer.getBounds(),{padding:[40,40],maxZoom:16});
-  layer.openTooltip();
-};
-function render() {
-  el('temp').textContent = show(weather?.temp,'°C');
-  el('hum').textContent = show(weather?.hum,'%');
-  el('rain').textContent = show(weather?.rain,'mm');
-  el('window').textContent = weather ? 'Khung dự báo: '+when(weather.start)+' → '+when(weather.start+86400) : '';
-  el('valid').textContent = weather ? 'Thời điểm dữ liệu mô hình: '+when(weather.time) : '';
-  el('status').textContent = busy ? 'Đang lấy thời tiết…' :
-    failed ? (weather?'Mất kết nối hoặc nguồn lỗi. Đang hiện bản lấy lúc '+when(lastSuccess/1000):'Chưa lấy được thời tiết. Hãy thử lại.') :
-    'Kiểm tra gần nhất: '+when(lastSuccess/1000)+' · Tự kiểm tra sau 15 phút.';
-  el('refresh').disabled = busy;
-  for (const region of regions) region.layer.setTooltipContent(()=>tooltip(region));
+function home(){map.fitBounds(rice.getBounds().extend(pin.getLatLng()),{padding:[46,46],maxZoom:17});}
+home();
+el('home').onclick=home;
+el('region').onchange=()=>selectRegion(Number(el('region').value),true);
+el('areas').onchange=()=>el('areas').checked?rice.addTo(map):rice.remove();
+el('station').onchange=()=>el('station').checked?pin.addTo(map):pin.remove();
+
+function chart(w){
+  el('chart').replaceChildren();
+  el('hourlist').replaceChildren();
+  if(!w){
+    el('hourlist').textContent='Chưa có dữ liệu.';
+    return;
+  }
+  const hours=w.hours, maximum=Math.max(0.1,...hours.filter(Number.isFinite));
+  const table=document.createElement('table');
+  table.style.cssText='width:100%;margin-top:8px;text-align:left;font-variant-numeric:tabular-nums';
+  table.innerHTML='<thead><tr><th>Kết thúc giờ</th><th>Giáng thủy (mm)</th></tr></thead>';
+  const body=table.createTBody();
+  hours.forEach((v,i)=>{
+    const end=w.start+(i+1)*3600;
+    const label=when(end)+' · '+number(v,' mm');
+    const bar=document.createElement('span');
+    bar.className=Number.isFinite(v)?'bar':'bar missing';
+    bar.style.height=Number.isFinite(v)?Math.max(2,v/maximum*60)+'px':'5px';
+    bar.title=label;
+    el('chart').append(bar);
+    const row=body.insertRow();
+    row.insertCell().textContent=when(end);
+    row.insertCell().textContent=number(v);
+  });
+  el('hourlist').append(table);
+  el('chart').setAttribute('aria-label','Giáng thủy theo giờ. Xem bảng chi tiết ngay bên dưới.');
+  el('from').textContent=time(w.start);
+  el('to').textContent=time(w.start+86400)+' (+1 ngày)';
 }
-async function update() {
-  if (busy) return;
-  busy = true;
-  attempt = Date.now();
-  render();
-  try {
-    const query = new URLSearchParams({
-      latitude:'20.40',longitude:'106.50',current:'temperature_2m,relative_humidity_2m',
+function render(){
+  el('temp').textContent=number(weather?.temp);
+  el('hum').textContent=number(weather?.hum,' %');
+  el('wind').textContent=number(weather?.wind,' km/h');
+  el('rain').textContent=number(weather?.rain,' mm');
+  el('valid').textContent=weather?'Dữ liệu mô hình lúc '+when(weather.time)+' · GMT+7':'Chưa có dữ liệu mô hình';
+  el('window').textContent=weather?when(weather.start)+' → '+when(weather.start+86400):'Chờ dự báo theo giờ';
+  el('status').textContent=busy?'Đang cập nhật…':failed?(weather?'Đang dùng bản lưu':'Chưa lấy được dữ liệu'):'Đã cập nhật';
+  el('dot').dataset.state=busy?'loading':failed?'error':'ok';
+  el('last').textContent=lastSuccess?'Lấy lúc '+when(lastSuccess/1000)+' · chu kỳ 15 phút':'Tự kiểm tra mỗi 15 phút';
+  el('refresh').disabled=busy;
+  chart(weather);
+  for(const region of regions) region.layer.setTooltipContent(()=>tip(region));
+}
+async function update(){
+  if(busy) return;
+  busy=true;attempt=Date.now();render();
+  try{
+    const params=new URLSearchParams({
+      latitude:'20.40',longitude:'106.50',current:'temperature_2m,relative_humidity_2m,wind_speed_10m',
       hourly:'precipitation',forecast_days:'3',timeformat:'unixtime',timezone:'Asia/Ho_Chi_Minh'
     });
-    const response = await fetch('https://api.open-meteo.com/v1/forecast?'+query,{
-      cache:'no-store',signal:AbortSignal.timeout(20000)
+    const r=await fetch('https://api.open-meteo.com/v1/forecast?'+params,{cache:'no-store',signal:AbortSignal.timeout(20000)});
+    if(!r.ok) throw Error('API '+r.status);
+    const {current,hourly}=await r.json();
+    if(!Number.isFinite(current?.time)||!Array.isArray(hourly?.time)||!Array.isArray(hourly.precipitation)) throw Error('Thiếu dữ liệu');
+    const start=Math.ceil(current.time/3600)*3600;
+    const byTime=new Map(hourly.time.map((t,i)=>[t,hourly.precipitation[i]]));
+    const hours=Array.from({length:24},(_,i)=>{
+      const value=byTime.get(start+(i+1)*3600);
+      return Number.isFinite(value)?value:null;
     });
-    if (!response.ok) throw Error('HTTP '+response.status);
-    const {current,hourly} = await response.json();
-    if (!Number.isFinite(current?.time)) throw Error('Thiếu thời điểm');
-    // Lượng giáng thủy mỗi giờ ứng với giờ kết thúc khoảng tích lũy.
-    const start = Math.ceil(current.time/3600)*3600;
-    const first = hourly.time.indexOf(start+3600);
-    const values = first<0 ? [] : hourly.precipitation.slice(first,first+24);
-    const complete = values.length===24 && values.every((n,i)=>
-      Number.isFinite(n) && hourly.time[first+i]===start+(i+1)*3600
-    );
-    weather = {time:current.time,temp:current.temperature_2m,hum:current.relative_humidity_2m,
-      start,rain:complete?values.reduce((sum,n)=>sum+n,0):null};
-    failed = false;
-    lastSuccess = Date.now();
-  } catch {
-    failed = true;
-  } finally {
-    busy = false;
-    render();
-  }
+    weather={time:current.time,temp:current.temperature_2m,hum:current.relative_humidity_2m,
+      wind:current.wind_speed_10m,start,hours,rain:hours.every(Number.isFinite)?hours.reduce((a,b)=>a+b,0):null};
+    lastSuccess=Date.now();failed=false;
+    try{localStorage.setItem(cacheKey,JSON.stringify({stamp:lastSuccess,data:weather}));}catch{}
+  }catch{failed=true;}finally{busy=false;render();}
 }
-const interval = 15*60*1000;
-el('refresh').onclick = update;
-setInterval(()=>{if (!document.hidden) update();},interval);
-document.addEventListener('visibilitychange',()=>{
-  if (!document.hidden && Date.now()-attempt>=interval) update();
-});
+el('refresh').onclick=update;
+setInterval(()=>{if(!document.hidden)update();},interval);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-attempt>=interval)update();});
 update();
-</script>
-</body>
-</html>
+
+</script></body></html>
