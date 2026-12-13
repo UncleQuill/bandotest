@@ -142,21 +142,155 @@ tr.peak {background:#e5f4fa;font-weight:600}
   .key{gap:10px;padding:10px 12px 5px}.key label{min-height:32px}
   #address{padding:3px 12px 12px}.lower>.card{padding:15px}.footer{font-size:13px}
 }
+#accountBtn {display:inline-flex;align-items:center;gap:8px;color:white;border-color:#7da493;background:transparent}
+#accountBtn:hover {background:#245242}
+#accountBar {margin-top:15px;border-radius:13px;padding:10px 14px;flex-wrap:wrap;border:1px solid #cddbcc;background:#e9f1e3}
+#accountBar button {min-height:40px}
+.identity {display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px;min-width:0}
+#modeMark,.flag {font-weight:700;font-size:13px;white-space:nowrap;border-radius:7px;padding:5px 10px;color:#145139;background:#d0e6ce}
+#modeMark.trial,.flag.new {color:#724810;background:#ffebbd}
+.flag.handling {color:#17597c;background:#e2f1ff}
+#who,#profile,.ticket {overflow-wrap:anywhere}
+#desk {width:min(530px,100vw);height:100%;max-width:100vw;max-height:100%;margin:0 0 0 auto;border:0;padding:0;color:var(--ink);background:#f6f8f3;box-shadow:-12px 0 45px #102e2530;overscroll-behavior:contain}
+#desk::backdrop {background:#0a221db0}
+body:has(#desk[open]) {overflow:hidden}
+.deskHead {position:sticky;top:0;z-index:1;background:var(--forest);color:white;padding:14px 21px}
+.deskHead button {padding-inline:10px;background:transparent;color:white;border-color:#779284}
+.deskBody {padding:19px 21px 45px}
+#profile {font-weight:620;margin-bottom:12px}
+#profile:empty {display:none}
+#desk label {display:grid;font-size:15px;font-weight:600;gap:6px;margin:15px 0}
+#desk .checkLine {display:flex;align-items:center;gap:10px;margin-bottom:4px;cursor:pointer}
+#desk input[type=checkbox] {flex:none}
+#desk input:not([type=checkbox]),#desk select,#desk textarea {min-width:0;width:100%;background:white;color:var(--ink);border-radius:9px;border:1px solid #c3d2c4;padding:10px 11px;font:400 16px/1.4 "Segoe UI",system-ui,sans-serif}
+#desk textarea {resize:vertical}
+#desk .sub,.hint {margin-block:9px 12px}
+#desk .hint,#notice {background:#fff1ce;padding:12px 14px;font-size:15px;border-radius:10px;color:#684614}
+#notice {background:#dcefd9;color:#124829;margin-block:13px}
+#notice.error {background:#ffe4da;color:#822c18}
+#personal,#mail {margin-top:16px}
+#logout {color:#8d3921}
+#farmerTabs {padding:4px;background:#e2ebde;border-radius:11px}
+#farmerTabs button {flex:1;border:0;background:transparent}
+#farmerTabs button[aria-pressed=true] {background:#fff;box-shadow:0 1px 4px #173f321f}
+#needField {margin-top:18px}#needField p {margin-bottom:12px}
+.wide {width:100%;min-height:46px}
+.historyHead {margin-top:15px}
+#desk .historyHead select {flex:1}
+.ticket {background:white;border:1px solid var(--line);border-radius:15px;padding:15px 17px;margin:12px 0}
+.ticket h3 {font-size:17px}
+.ticket .between {flex-wrap:wrap;gap:7px}
+.ticket p {white-space:pre-wrap;margin:9px 0}
+.ticket .reply {border-left:3px solid #569267;background:#f0f6ee;padding:10px 13px;margin-top:12px;border-radius:0 7px 7px 0}
+.reply p {margin:4px 0}
+.ticket summary {padding-bottom:0}
+.ticket details {border-top:1px solid var(--line);margin-top:12px}
+#desk .deskHead .actions {flex-wrap:nowrap;flex:none}
+#desk #switchHere {color:var(--lime);white-space:nowrap}
+#desk #deskClose {white-space:nowrap}
+#inbox[data-fresh=true] {background:var(--forest);color:white}
+#inbox[data-fresh=true]::before {content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--lime);margin-right:6px}
+#startField:disabled {display:none}
+@media(max-width:785px){
+  .nav a {display:none}
+  #accountBar {margin-top:10px;padding:10px;gap:8px}.identity {gap:6px}
+  #accountBar .actions {width:100%;gap:5px}#accountBar button {flex:1;min-height:44px;padding:6px;font-size:14px}
+}
+@media(max-width:480px){
+  .deskHead,.deskBody {padding-inline:14px}
+  #desk .deskHead {padding-inline:10px}
+  #desk .deskHead h2 {font-size:17px;line-height:1.25}
+  #desk .deskHead .actions button {padding:6px}
+  #desk .actions button {flex:1;padding:8px}
+  #modeMark {font-size:12px}.identity {font-size:13px}
+  #who {flex:1;min-width:130px}
+}
 </style>
 </head>
 <body>
 <header>
   <div class="wrap nav">
     <div class="brand"><span class="grain" aria-hidden="true"><i></i><i></i><i></i></span>Lúa Atlas</div>
-    <nav class="flex"><a href="#alerts">Bản tin thiên tai ↓</a><a href="#about">Nguồn dữ liệu</a></nav>
+    <nav class="flex"><a href="#alerts">Bản tin thiên tai ↓</a><a href="#about">Nguồn dữ liệu</a><button id="accountBtn" aria-haspopup="dialog">Tài khoản</button></nav>
   </div>
 </header>
 <main class="wrap">
+  <section id="accountBar" class="between" aria-label="Tài khoản và phản ánh">
+    <div class="identity"><span id="modeMark">Tài khoản</span><span id="who"></span></div>
+    <div class="actions" id="roleShortcuts" hidden>
+      <button id="farmerA">Nông dân A</button><button id="farmerB">Nông dân B</button><button id="manager">Quản trị viên</button>
+    </div>
+    <div class="actions" id="myActions" hidden>
+      <button id="myFields">Ruộng của tôi</button>
+      <button class="primary" id="sendIssue">Gửi phản ánh</button>
+      <button id="inbox">Hộp thư</button>
+    </div>
+    <button class="primary" id="openLogin" hidden>Đăng nhập</button>
+  </section>
+  <dialog id="desk" aria-labelledby="deskTitle">
+    <div class="between deskHead">
+      <h2 id="deskTitle">Tài khoản</h2>
+      <div class="actions"><button id="switchHere" hidden>Đổi vai</button><button id="deskClose" aria-label="Đóng cửa sổ">Đóng ×</button></div>
+    </div>
+    <div class="deskBody">
+      <p id="profile"></p>
+      <div id="trialInfo" hidden>
+        <p class="hint">Đây là bản dùng thử trên trình duyệt này. Ai dùng chung máy cũng có thể đổi vai. Chỉ dùng tên và vị trí giả định.</p>
+        <div class="actions"><button id="tryA">Nông dân A</button><button id="tryB">Nông dân B</button><button id="tryAdmin">Quản trị viên</button></div>
+      </div>
+      <form id="authForm" hidden>
+        <label>Email<input id="email" type="email" required maxlength="254" autocomplete="username" placeholder="Email của bạn"></label>
+        <label>Mật khẩu<input id="password" type="password" required maxlength="128" autocomplete="current-password"></label>
+        <div class="actions"><button type="submit" class="primary" id="signIn">Đăng nhập</button><button type="submit" id="register">Đăng ký nông dân</button></div>
+        <p class="sub">Tài khoản mới dùng mật khẩu từ 8 ký tự. Chỉ chủ dự án có thể cấp quyền quản trị.</p>
+      </form>
+      <div id="personal" class="actions" hidden>
+        <button id="toReports">Hộp thư</button>
+        <button id="reloadAccount">Tải lại tài khoản</button>
+        <button id="logout">Đăng xuất</button>
+      </div>
+      <p role="status" id="notice" hidden></p>
+      <div id="mail" hidden>
+        <div class="actions" id="farmerTabs">
+          <button id="compose">Viết phản ánh</button><button id="sent">Đã gửi</button>
+        </div>
+        <section id="newReport" hidden>
+          <div id="needField" hidden><p>Hãy khoanh và lưu ruộng trước khi gửi phản ánh.</p><button class="primary" id="startField">Khoanh ruộng</button></div>
+          <form id="reportForm">
+            <label>Ruộng xảy ra sự việc<select id="whichField" required></select></label>
+            <label>Vấn đề<select id="category" required>
+              <option>Ngập úng</option><option>Thiếu nước</option><option>Lúa đổ</option><option>Sâu bệnh</option>
+              <option>Sai dự báo</option><option>Sai ranh ruộng</option><option>Khác</option>
+            </select></label>
+            <label>Mô tả sự việc<textarea id="bodyText" required maxlength="1200" rows="4" placeholder="Ví dụ, lúc 7 giờ sáng, nước ngập một nửa ruộng, sâu khoảng 10 cm."></textarea></label>
+            <label class="checkLine"><input id="sharePoint" type="checkbox">Gửi kèm điểm đại diện của ruộng</label>
+            <p class="sub">Quản trị viên sẽ thấy tên ruộng, vấn đề và mô tả. Nếu tích ô trên, họ sẽ thấy thêm một điểm trên bản đồ. Ranh ruộng vẫn được giữ riêng.</p>
+            <button class="primary wide" type="submit" id="send">Gửi cho quản trị viên</button>
+            <p class="sub">Đây là hộp thư của dự án. Phản ánh không được chuyển đến cơ quan cứu hộ.</p>
+          </form>
+        </section>
+        <section id="history" hidden>
+          <div class="between historyHead">
+            <select id="statusFilter" aria-label="Lọc theo trạng thái">
+              <option value="all">Tất cả trạng thái</option><option value="new">Mới gửi</option>
+              <option value="handling">Đang xử lý</option><option value="done">Đã giải quyết</option>
+            </select><button id="refreshMail">Làm mới</button>
+          </div>
+          <div id="mailStats" class="sub"></div>
+          <p class="sub">Bấm Làm mới để xem cập nhật khi đang mở hộp thư.</p>
+          <div id="mailList"></div>
+          <button id="more" class="wide" hidden>Xem thêm</button>
+        </section>
+      </div>
+    </div>
+  </dialog>
+
   <div class="between mast">
     <div><h1>Thời tiết vùng lúa Tiền Hải</h1><p id="locationLine">Tỉnh Hưng Yên · Giờ Việt Nam</p></div>
     <div class="choice">
       <label>Khu vực<select id="commune">
         <option value="nam">Nam Tiền Hải</option><option value="demo">Khu minh họa</option>
+        <option value="case" id="caseOption" hidden>Điểm phản ánh</option>
         <option value="own" id="ownOption" hidden>Ruộng của tôi</option>
       </select></label>
       <label>Địa điểm<select id="region"></select></label>
@@ -194,7 +328,7 @@ tr.peak {background:#e5f4fa;font-weight:600}
         <label id="fieldToggle" hidden><input id="areas" type="checkbox" checked><span id="areaLabel">Vùng minh họa</span></label>
       </div>
       <p id="address"></p>
-      <div id="savedTools" hidden><button id="export">Tải ranh ruộng GeoJSON</button><button id="forget">Xóa ruộng đã lưu</button></div>
+      <div id="savedTools" hidden><button class="primary" id="quickReport" hidden>Gửi phản ánh về ruộng này</button><button id="export">Tải ranh ruộng GeoJSON</button><button id="forget">Xóa ruộng đã lưu</button></div>
       <div id="deleteAsk" hidden><p id="confirmText"></p><button id="keep">Giữ lại</button> <button id="remove">Xác nhận xóa</button></div>
     </section>
     <aside class="side">
@@ -230,7 +364,7 @@ tr.peak {background:#e5f4fa;font-weight:600}
     <section class="card" id="about"><details><summary>Nguồn và phạm vi dữ liệu</summary>
       <p>Nam Tiền Hải thuộc tỉnh Hưng Yên, gồm địa bàn Nam Hà, Nam Hồng và Nam Hải trước đây. Các tên điểm tham chiếu theo danh mục địa danh năm 2019. Đường biên trên lớp nền phụ thuộc nhà cung cấp.</p>
       <p><a href="https://sapnhap.bando.com.vn/" target="_blank" rel="noopener">Tra cứu địa giới</a> · <a href="https://xaydungchinhsach.chinhphu.vn/toan-van-nghi-quyet-so-1666-nq-ubtvqh15-sap-xep-cac-dvhc-cap-xa-cua-tinh-hung-yen-nam-2025-119250616195158879.htm" target="_blank" rel="noopener">Nghị quyết 1666</a> · <a href="https://vupc.mae.gov.vn/Data/files/04-2019-tt-btnmt.pdf#page=122" target="_blank" rel="noopener">Tọa độ địa danh</a> · <a href="https://baohungyen.vn/xa-nam-tien-hai-nang-suat-lua-vu-xuan-uoc-dat-tu-68-ta-ha-tro-len-3195468.html" target="_blank" rel="noopener">Cánh đồng Đông Quách</a>.</p>
-      <p>Ảnh Esri dùng để định vị. Lớp Sentinel-2 là ảnh tổng hợp năm 2024. Hai vùng mẫu được vẽ để minh họa. Ruộng tự khoanh do người dùng cung cấp, lưu riêng trong trình duyệt này.</p>
+      <p>Ảnh Esri dùng để định vị. Lớp Sentinel-2 là ảnh tổng hợp năm 2024. Hai vùng mẫu được vẽ để minh họa. <span id="storageInfo"></span></p>
       <p>Dự báo sử dụng ô lưới mô hình gần điểm đã chọn. Hai ruộng gần nhau có thể nhận cùng dự báo. Lượng mưa từng giờ gồm mưa diện rộng và mưa rào. Tổng mưa được cộng từ 24 giờ tròn, bắt đầu từ mốc giờ gần nhất phía sau thời điểm dữ liệu.</p>
       <p>Web tự kiểm tra mỗi 15 phút khi đang mở. Bản lưu có thời điểm lấy riêng. Khi xem dự báo, tọa độ điểm đại diện được gửi đến Open-Meteo.</p>
     </details></section>
@@ -275,22 +409,215 @@ const locations = {
     {name:'Vùng minh họa 02', coords:[20.40,106.50],
      ring:[[20.4002,106.4984],[20.4003,106.4993],[20.3997,106.4995],[20.3996,106.4986]]}
   ],
-  own: []
+  own: [], case: []
 };
 const fieldsKey = 'lua-atlas.my-fields.v1';
 const validPoint = p => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite)
   && Math.abs(p[0]) <= 90 && Math.abs(p[1]) <= 180;
-try {
-  const saved = JSON.parse(localStorage.getItem(fieldsKey));
-  if (Array.isArray(saved)) locations.own = saved.filter(f =>
-    typeof f?.name === 'string' && f.name.length <= 55 && validPoint(f.coords)
-    && Array.isArray(f.ring) && f.ring.length >= 3 && f.ring.every(validPoint));
-} catch { /* Vẫn cho tra cứu nếu trình duyệt khóa bộ nhớ. */ }
+// KẾT NỐI TÀI KHOẢN. Chạy Thiet_lap_Lua_Atlas.sql trước khi điền hai dòng dưới.
+// Chỉ dùng khóa công khai sb_publishable_… của dự án. Không đưa khóa bí mật lên web.
+const SUPABASE_URL = '';
+const SUPABASE_PUBLISHABLE_KEY = '';
+const trial = !SUPABASE_URL && !SUPABASE_PUBLISHABLE_KEY;
+const trialKey = 'lua-atlas.trial.v1';
+const labels = {a:'Nông dân A',b:'Nông dân B',admin:'Quản trị viên'};
+const statuses = {new:'Mới gửi',handling:'Đang xử lý',done:'Đã giải quyết'};
+const dates = new Intl.DateTimeFormat('vi-VN', {
+  timeZone:'Asia/Ho_Chi_Minh',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'
+});
+let db=null, user=null, role='guest', epoch=0, mailRequest=0;
+let tickets=[], accountError='', taskBusy=false, authBusy=false;
+let displayLimit=10, lastMode='account', sessionId='', sessionUser=null;
+let trialMemory=null, volatile=false;
+const isFarmer = () => role==='farmer';
+const isAdmin = () => role==='admin';
+const canDraw = () => isFarmer() || (trial && !user);
+function validField(f) {
+  return typeof f?.name==='string' && f.name.trim() && f.name.length<=55 && validPoint(f.coords)
+    && Array.isArray(f.ring) && f.ring.length>=3 && f.ring.every(validPoint);
+}
+function legacyFields() {
+  if(!trial || user) return [];
+  try {
+    const raw=JSON.parse(localStorage.getItem(fieldsKey));
+    return Array.isArray(raw) ? raw.filter(validField) : [];
+  } catch {return [];}
+}
+// Dữ liệu thử chỉ lưu trên thiết bị, tách khỏi tài khoản thật.
+function writeTrial(data) {
+  trialMemory=data;
+  try {localStorage.setItem(trialKey,JSON.stringify(data));}
+  catch {volatile=true;}
+}
+function readTrial() {
+  if(!trial) throw Error('Dùng thử đã tắt');
+  if(!volatile) {
+    try {
+      const raw=JSON.parse(localStorage.getItem(trialKey));
+      if(Array.isArray(raw?.fields) && Array.isArray(raw?.tickets)) return raw;
+    } catch {volatile=true;}
+  }
+  if(!trialMemory) {
+    const fields=locations.demo.map((f,i)=>{
+      const ring=f.ring.map(([lat,lon])=>[lat-0.002,lon+(i?0.001:-0.001)]);
+      return {id:'sample-'+i,owner_id:i?'b':'a',name:i?'Ruộng B · mẫu':'Ruộng A · mẫu',
+        ring,coords:pointInField(ring)};
+    });
+    writeTrial({fields,tickets:[]});
+  }
+  return trialMemory;
+}
+const makeId=()=>Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
+const fieldColumns='id,owner_id,name,coords,ring';
+const ticketColumns='id,owner_id,field_id,field_name,category,body,shared_point,status,reply,created_at,updated_at,revision';
+async function resultOf(query) {
+  const {data,error}=await query;
+  if(error) throw error;
+  return data;
+}
+async function allRows(queryForPage,version) {
+  const rows=[];
+  for(let page=0;page<100;page++) {
+    const batch=await resultOf(queryForPage().range(page*200,page*200+199));
+    if(version!==epoch) return [];
+    rows.push(...batch);
+    if(batch.length<200) break;
+  }
+  return rows;
+}
+function openDesk() {
+  if(!el('desk').open) el('desk').showModal();
+  el('desk').scrollTop=0;
+}
+function note(text='',error=false) {
+  el('notice').hidden=!text;
+  el('notice').textContent=text;
+  el('notice').className=error?'error':'';
+}
+function reportIssue(text) {
+  note(text,true);
+  el('desk').scrollTop=0;
+}
+function resetReport() {
+  el('bodyText').value='';
+  el('sharePoint').checked=false;
+  el('category').selectedIndex=0;
+}
+function fillOptions() {
+  const list=el('whichField');
+  const previous=list.value;
+  list.replaceChildren();
+  if(isFarmer()) {
+    locations.own.forEach(f=>list.add(new Option(f.name,f.id)));
+    if(locations.own.some(f=>f.id===previous)) list.value=previous;
+    else el('sharePoint').checked=false;
+  }
+}
+function paintBar() {
+  const member=isAdmin()||isFarmer(), count=locations.own.length;
+  el('accountBtn').textContent=trial && user?'Đổi vai':user?'Tài khoản':trial?'Dùng thử':'Đăng nhập';
+  el('modeMark').textContent=trial?'Dùng thử':isAdmin()?'Quản trị viên':isFarmer()?'Nông dân':'Bản đồ công khai';
+  el('modeMark').className=trial?'trial':'';
+  el('who').textContent=trial
+    ? (user?labels[user.id]+' · '+(volatile?'Chỉ trong phiên này':'Dữ liệu mẫu trên máy này'):'Chọn vai để thử gửi và nhận phản ánh. Chỉ dùng dữ liệu mẫu.')
+    : accountError || (isAdmin()?'Tiếp nhận và trả lời phản ánh':isFarmer()?'Bạn có '+count+' ruộng đã lưu.':
+      user?'Đang kiểm tra quyền…':'Đăng nhập để lưu ruộng và gửi phản ánh.');
+  el('roleShortcuts').hidden=!trial || !!user;
+  el('openLogin').hidden=trial || member;
+  el('openLogin').textContent=user?'Tài khoản':'Đăng nhập';
+  el('myActions').hidden=!member;
+  el('myFields').hidden=!isFarmer();
+  el('myFields').textContent='Ruộng của tôi ('+count+')';
+  el('sendIssue').hidden=!isFarmer();
+  el('draw').hidden=isAdmin();
+  el('draw').textContent=trial && !user?'＋ Khoanh trên máy':'＋ Khoanh ruộng';
+  el('quickReport').hidden=!isFarmer();
+  el('ownOption').textContent=trial&&!user?'Ruộng trên máy':'Ruộng của tôi';
+  el('inbox').className=isAdmin()?'primary':'';
+  const pending=tickets.filter(t=>t.status!=='done').length;
+  el('inbox').dataset.fresh=String(freshMail);
+  el('inbox').textContent=mailFailed?'Hộp thư · Thử lại':isAdmin()?(freshMail?'Thư mới · ':'Hộp thư · ')+pending+' chưa xong':
+    freshMail?'Đã gửi · Có cập nhật':'Đã gửi ('+tickets.length+')';
+  el('startField').disabled=!map || drawing;
+  el('profile').textContent=(trial ? (user?labels[user.id]+' · Dùng thử':'Chọn vai dùng thử')
+    : user?(isAdmin()?'Quản trị viên':isFarmer()?'Nông dân':'Tài khoản')+' · '+user.email:'');
+}
+function accountPanel() {
+  lastMode='account';
+  el('switchHere').hidden=true;
+  el('deskTitle').textContent=trial?'Đổi vai dùng thử':user?'Tài khoản của tôi':'Đăng nhập hoặc đăng ký';
+  el('mail').hidden=true;
+  el('trialInfo').hidden=!trial;
+  el('authForm').hidden=trial || !!user || !db;
+  el('personal').hidden=!user;
+  el('toReports').hidden=!(isAdmin()||isFarmer());
+  el('reloadAccount').hidden=trial;
+  el('logout').textContent=trial?'Thoát dùng thử':'Đăng xuất';
+  el('password').value='';
+  note(accountError || (!trial && !db?'Đang kết nối dịch vụ tài khoản…':''),!!accountError);
+  openDesk();
+}
+function resetWorkspace(next) {
+  epoch++;
+  mailRequest++;
+  if(drawing) setDrawing(false);
+  user=next;
+  role=next?'loading':'guest';
+  lockDraw(false);
+  mailFailed=freshMail=false;
+  accountError='';
+  tickets=[];
+  locations.own=legacyFields();
+  locations.case=[];
+  taskBusy=false;
+  el('caseOption').hidden=true;
+  el('remove').disabled=el('save').disabled=el('send').disabled=el('refreshMail').disabled=false;
+  for(const id of ['bodyText','whichField','sharePoint','category']) el(id).disabled=false;
+  el('mailList').replaceChildren();
+  el('mailStats').textContent='';
+  el('mail').hidden=el('personal').hidden=el('authForm').hidden=true;
+  el('email').value=el('password').value=el('fieldName').value=el('confirmText').textContent='';
+  el('statusFilter').value='all';
+  el('whichField').replaceChildren();
+  resetReport();
+  note();
+  if(el('desk').open) el('desk').close();
+  lastMode='account';
+  paintBar();
+  selectLocation('nam');
+  return epoch;
+}
+async function applyAccount(next,showInbox=false) {
+  const version=resetWorkspace(next);
+  if(!next) return;
+  try {
+    const admin=trial ? next.id==='admin' : !!(await resultOf(
+      db.from('lua_admins').select('user_id').eq('user_id',next.id).maybeSingle()));
+    if(version!==epoch) return;
+    const fields=admin?[]:trial?readTrial().fields:await allRows(()=>db.from('lua_fields')
+      .select(fieldColumns).eq('owner_id',next.id).order('created_at').order('id'),version);
+    if(version!==epoch) return;
+    role=admin?'admin':'farmer';
+    locations.own=fields.filter(f=>f.owner_id===next.id && validField(f));
+    fillOptions();
+    paintBar();
+    if(locations.own.length) selectLocation('own');
+    if(showInbox && admin) mailPanel(false);
+    else await refreshTickets(false);
+  } catch {
+    if(version!==epoch) return;
+    role='blocked';
+    accountError='Chưa tải được quyền và ruộng. Kiểm tra mạng, cấu hình SQL rồi bấm Tải lại tài khoản.';
+    paintBar();
+    accountPanel();
+  }
+}
 
 let group = 'nam';
 let selected = 0;
 const currentPlace = () => locations[group][selected];
-const cacheKey = () => 'lua-atlas.weather.v4.' + currentPlace().coords.map(v => v.toFixed(5)).join(',');
+const privateForecast=()=>group==='case'||(group==='own' && !!user);
+const cacheKey = () => (privateForecast()?'session.'+epoch+'.':'lua-atlas.weather.v4.') + currentPlace().coords.map(v => v.toFixed(5)).join(',');
 let forecast = null;
 let savedAt = 0;
 let isSaved = false;
@@ -306,6 +633,7 @@ function loadCache() {
   forecast = null;
   isSaved = false;
   try {
+    if(privateForecast()) return;
     const entry = JSON.parse(localStorage.getItem(cacheKey()));
     if (!entry || !Number.isFinite(entry.savedAt) || entry.savedAt > Date.now()
       || Date.now() - entry.savedAt >= maxAge) return;
@@ -434,7 +762,7 @@ async function update() {
     forecast = w;
     savedAt = Date.now();
     isSaved = false;
-    try {localStorage.setItem(cacheKey(), JSON.stringify({savedAt,forecast}));} catch {}
+    try {if(!privateForecast()) localStorage.setItem(cacheKey(), JSON.stringify({savedAt,forecast}));} catch {}
   } catch {
     if (id !== requestId) return;
     if (Date.now() - savedAt >= maxAge) {forecast = null; savedAt = 0;}
@@ -523,7 +851,11 @@ function initMap() {
     title:'Điểm dự báo đại diện'
   }).addTo(map).bindPopup('Điểm dự báo');
   map.on('click', e => {
-    if (!drawing) return;
+    if (!drawing || taskBusy) return;
+    if(draft.length>=300) {
+      el('drawText').textContent='Đã chọn tối đa 300 góc. Hãy lưu hoặc bỏ bớt điểm.';
+      return;
+    }
     const point = [e.latlng.lat,e.latlng.lng];
     if (draft.some(p => map.distance(p,point)<1)) return;
     draft.push(point);
@@ -562,14 +894,14 @@ function home() {
     map.fitBounds(shapes.getBounds().extend(pin.getLatLng()),{padding:[38,38],maxZoom:17});
   } else if (group === 'own') {
     map.fitBounds(currentPlace().ring,{padding:[40,40],maxZoom:19});
-  } else map.setView(currentPlace().coords,15);
+  } else map.setView(currentPlace().coords,group==='case'?17:15);
 }
 function showLocation(zoom) {
   if (!map) return;
   const point = currentPlace();
   pin.closePopup().setLatLng(point.coords);
   pin.unbindTooltip();
-  if (group === 'nam') {
+  if (group === 'nam' || group === 'case') {
     pin.bindTooltip(node('span',point.name),{permanent:true,direction:'top',offset:[0,-11],className:'placeTag'});
   }
   if (el('station').checked) pin.addTo(map);
@@ -592,6 +924,7 @@ function showLocation(zoom) {
   if (zoom) home();
 }
 function selectLocation(key,index=0,zoom=true) {
+  if(!locations[key]?.[index] || (key==='case' && !isAdmin())) return;
   const oldKey = weatherKey;
   group=key;
   selected=index;
@@ -604,9 +937,10 @@ function selectLocation(key,index=0,zoom=true) {
   locations[key].forEach((item,i)=>el('region').add(new Option(item.name,String(i))));
   el('region').value=String(index);
   el('locationLine').textContent = key==='nam' ? 'Xã Nam Tiền Hải, tỉnh Hưng Yên · Giờ Việt Nam'
-    : own ? 'Ruộng tự khoanh · Giờ Việt Nam' : 'Tiền Hải · Vùng minh họa · Giờ Việt Nam';
+    : key==='case' ? 'Điểm được chia sẻ · Giờ Việt Nam' : own ? (trial && user?'Ruộng dùng thử':'Ruộng tự khoanh')+' · Giờ Việt Nam' : 'Tiền Hải · Vùng minh họa · Giờ Việt Nam';
   el('address').textContent = key==='nam' ? place.name+' · Ghim đại diện cho địa danh. Dự báo áp dụng cho khu vực xung quanh.'
-    : own ? place.name+' · Ranh do bạn khoanh. Dự báo lấy theo tọa độ bên trong ruộng và có độ phân giải theo ô lưới.'
+    : key==='case'?place.name+' · Điểm do chủ ruộng chia sẻ. Dự báo tại đây không thể xác nhận sự việc đã báo.'
+    : own ? place.name+(trial && user?' · Dữ liệu dùng thử.':' · Ranh do bạn khoanh.')+' Dự báo theo ô lưới gần điểm trong ruộng.'
     : 'Hai vùng vẽ thử dùng chung một điểm dự báo. Chạm hoặc rê chuột để xem thông tin.';
   el('coords').textContent=place.coords.map(n=>n.toFixed(5)).join(' / ');
   el('savedTools').hidden=!own;
@@ -674,7 +1008,7 @@ function drawPreview() {
   if(draft.length<3) {
     el('drawText').textContent='Chạm lần lượt các góc bờ ruộng, ít nhất 3 điểm. Đã chọn '+draft.length+' điểm.';
   } else {
-    el('drawText').textContent=ok ? 'Đã nối '+draft.length+' góc. Có thể thêm góc hoặc đặt tên và lưu vào trình duyệt này.'
+    el('drawText').textContent=ok ? 'Đã nối '+draft.length+' góc. Đặt tên và lưu '+(trial?'trên trình duyệt này.':'vào tài khoản của bạn.')
       : 'Đường viền bị cắt chéo hoặc thẳng hàng. Hãy bỏ điểm cuối và chạm lại theo thứ tự quanh bờ.';
   }
 }
@@ -699,35 +1033,51 @@ function setDrawing(enabled) {
     if(el('areas').checked && layers.length) shapes.addTo(map);
   }
 }
-function writeFields(items) {
-  try {
-    localStorage.setItem(fieldsKey,JSON.stringify(items));
-    locations.own=items;
-    return true;
-  } catch {
-    return false;
-  }
+function lockDraw(lock) {
+  for(const item of ['save','undo','cancel','fieldName']) el(item).disabled=lock;
 }
-el('draw').onclick=()=>setDrawing(true);
+el('draw').onclick=()=>{
+  if(!canDraw()) return accountPanel();
+  if(map) setDrawing(true);
+};
 el('undo').onclick=()=>{draft.pop();drawPreview();};
 el('cancel').onclick=()=>setDrawing(false);
-el('drawBox').onsubmit=e=>{
+el('drawBox').onsubmit=async e=>{
   e.preventDefault();
+  if(!canDraw() || !drawing || taskBusy) return;
   const coords=pointInField(draft);
   const name=el('fieldName').value.trim();
-  if(!coords) return;
+  if(!coords || !validPoint(coords) || !draft.every(validPoint)) return;
   if(!name || locations.own.some(f=>f.name.toLocaleLowerCase('vi')===name.toLocaleLowerCase('vi'))) {
     el('drawText').textContent='Hãy nhập tên riêng cho ruộng này, khác các tên đã lưu.';
     el('fieldName').focus();
     return;
   }
-  const field={name,coords,ring:draft.slice()};
-  if(!writeFields([...locations.own,field])) {
-    el('drawText').textContent='Trình duyệt chưa lưu được. Hãy kiểm tra quyền lưu trữ của trang.';
-    return;
+  const version=epoch;
+  let field={name,coords,ring:draft.slice()};
+  taskBusy=true;
+  lockDraw(true);
+  try {
+    if(!trial) {
+      field=await resultOf(db.from('lua_fields').insert(field).select(fieldColumns).single());
+    } else if(user) {
+      const saved=readTrial();
+      field={...field,id:makeId(),owner_id:user.id};
+      saved.fields.push(field);
+      writeTrial(saved);
+    } else localStorage.setItem(fieldsKey,JSON.stringify([...locations.own,field]));
+    if(version!==epoch) return;
+    locations.own.push(field);
+    setDrawing(false);
+    selectLocation('own',locations.own.length-1);
+    fillOptions();
+    paintBar();
+  } catch {
+    if(version===epoch) el('drawText').textContent=trial?'Trình duyệt chưa lưu được. Kiểm tra quyền lưu trữ.':
+      'Chưa lưu được. Hãy kiểm tra mạng, quyền tài khoản và tên ruộng.';
+  } finally {
+    if(version===epoch) {taskBusy=false;lockDraw(false);}
   }
-  setDrawing(false);
-  selectLocation('own',locations.own.length-1);
 };
 el('export').onclick=()=>{
   const field=currentPlace();
@@ -743,20 +1093,39 @@ el('export').onclick=()=>{
 };
 el('forget').onclick=()=>{
   el('savedTools').hidden=true;
-  el('confirmText').textContent='Xóa “'+currentPlace().name+'” khỏi trình duyệt này?';
+  el('confirmText').textContent='Xóa “'+currentPlace().name+'”'+(trial?' trên máy này?':' khỏi tài khoản?')+
+    (user?' Các phản ánh đã gửi vẫn giữ tên ruộng và điểm đã chia sẻ, nếu có.':'');
   el('deleteAsk').hidden=false;
 };
 el('keep').onclick=()=>{
   el('deleteAsk').hidden=true;
   el('savedTools').hidden=false;
 };
-el('remove').onclick=()=>{
-  const items=locations.own.filter((_,i)=>i!==selected);
-  if(!writeFields(items)) {
-    el('confirmText').textContent='Chưa thể xóa ruộng. Hãy kiểm tra quyền lưu trữ.';
-    return;
+el('remove').onclick=async()=>{
+  if(!canDraw() || group!=='own' || taskBusy || el('deleteAsk').hidden) return;
+  const version=epoch,field=currentPlace();
+  const items=locations.own.filter(f=>f!==field);
+  taskBusy=el('remove').disabled=true;
+  try {
+    if(!trial) await resultOf(db.from('lua_fields').delete().eq('id',field.id).eq('owner_id',user.id).select('id').single());
+    else if(user) {
+      const data=readTrial();
+      data.fields=data.fields.filter(r=>r.id!==field.id || r.owner_id!==user.id);
+      for(const t of data.tickets) if(t.field_id===field.id) t.field_id=null;
+      writeTrial(data);
+    } else localStorage.setItem(fieldsKey,JSON.stringify(items));
+    if(version!==epoch) return;
+    locations.own=items;
+    for(const t of tickets) if(t.field_id===field.id) t.field_id=null;
+    selectLocation(items.length?'own':'nam');
+    fillOptions();
+    paintBar();
+    if(isFarmer()) refreshTickets(lastMode==='list');
+  } catch {
+    if(version===epoch) el('confirmText').textContent='Chưa thể xóa ruộng. Hãy thử lại sau khi kiểm tra kết nối hoặc bộ nhớ.';
+  } finally {
+    if(version===epoch) taskBusy=el('remove').disabled=false;
   }
-  selectLocation(items.length?'own':'nam',0);
 };
 el('commune').onchange=()=>selectLocation(el('commune').value);
 el('region').onchange=()=>selectLocation(group,Number(el('region').value));
@@ -770,8 +1139,371 @@ document.addEventListener('visibilitychange',()=>{
   if(!document.hidden && Date.now()-lastAttempt>=period) update();
 });
 window.addEventListener('online',()=>{if(isSaved || !forecast) update();});
+let mailFailed=false,freshMail=false;
+function mailPanel(write) {
+  if(!isFarmer()&&!isAdmin()) return accountPanel();
+  write=write&&isFarmer();
+  lastMode=write?'write':'list';
+  note();
+  el('authForm').hidden=el('trialInfo').hidden=el('personal').hidden=true;
+  el('mail').hidden=false;
+  el('switchHere').hidden=!trial;
+  el('deskTitle').textContent=isAdmin()?'Hộp thư quản trị':write?'Gửi phản ánh':'Phản ánh của tôi';
+  el('farmerTabs').hidden=isAdmin();
+  el('compose').setAttribute('aria-pressed',String(write));
+  el('sent').setAttribute('aria-pressed',String(!write));
+  el('history').hidden=write;
+  el('newReport').hidden=!write;
+  el('needField').hidden=locations.own.length>0;
+  el('reportForm').hidden=!locations.own.length;
+  el('startField').disabled=!map || drawing;
+  el('needField').querySelector('p').textContent=drawing?'Hãy hoàn tất việc khoanh ruộng trên bản đồ trước khi gửi.':
+    map?'Hãy khoanh và lưu ruộng trước khi gửi phản ánh.':'Cần kết nối lại bản đồ để khoanh và lưu ruộng trước.';
+  if(write) {
+    fillOptions();
+    if(group==='own' && (!el('bodyText').value || !el('whichField').value)) {
+      if(el('whichField').value!==currentPlace().id) el('sharePoint').checked=false;
+      el('whichField').value=currentPlace().id;
+    }
+  } else {
+    displayLimit=10;
+    el('mailStats').textContent='Đang kiểm tra hộp thư…';
+    el('mailList').replaceChildren();
+    el('more').hidden=true;
+    refreshTickets(true);
+  }
+  openDesk();
+}
+async function refreshTickets(visible,background=false) {
+  if(!isFarmer()&&!isAdmin()) return;
+  const version=epoch, request=++mailRequest;
+  el('refreshMail').disabled=true;
+  try {
+    const rows=trial ? readTrial().tickets : await allRows(()=>{
+      let q=db.from('lua_feedback').select(ticketColumns);
+      if(isFarmer()) q=q.eq('owner_id',user.id);
+      return q.order('created_at',{ascending:false}).order('id');
+    },version);
+    if(version!==epoch || request!==mailRequest) return;
+    const accepted=rows.filter(t=>(isAdmin()||t.owner_id===user.id) && Object.hasOwn(statuses,t.status));
+    const versions=new Map(tickets.map(old=>[old.id,old.revision]));
+    const updates=accepted.some(t=>versions.get(t.id)!==t.revision);
+    if(background && updates) freshMail=true;
+    if(visible && lastMode==='list') freshMail=false;
+    tickets=accepted;
+    mailFailed=false;
+    paintBar();
+    if(visible && lastMode==='list') renderTickets();
+  } catch {
+    if(version!==epoch || request!==mailRequest) return;
+    if(background) return;
+    mailFailed=true;
+    tickets=[];
+    paintBar();
+    if(visible && lastMode==='list') renderTickets();
+  } finally {
+    if(version===epoch && request===mailRequest) el('refreshMail').disabled=false;
+  }
+}
+function viewTicket(t) {
+  if(drawing || !user) return;
+  if(isAdmin() && validPoint(t.shared_point)) {
+    locations.case=[{name:t.field_name,coords:t.shared_point}];
+    el('caseOption').hidden=false;
+    selectLocation('case');
+  } else if(isFarmer() && t.owner_id===user.id) {
+    const ix=locations.own.findIndex(f=>f.id===t.field_id);
+    if(ix<0) return;
+    selectLocation('own',ix);
+  } else return;
+  el('desk').close();
+  el('map').scrollIntoView({block:'center'});
+}
+function renderTickets() {
+  const filter=el('statusFilter').value;
+  const list=el('mailList');
+  list.replaceChildren();
+  const visible=tickets.filter(t=>filter==='all'||filter===t.status);
+  el('more').hidden=visible.length<=displayLimit;
+  el('mailStats').textContent=mailFailed?'Chưa tải được phản ánh. Hãy kiểm tra kết nối rồi bấm Làm mới.':
+    Object.entries(statuses).map(([k,v])=>v+' · '+tickets.filter(t=>t.status===k).length).join('    /    ');
+  if(!visible.length && !mailFailed) list.append(node('p',tickets.length?'Chưa có phản ánh ở trạng thái này.':
+    isAdmin()?'Chưa có phản ánh nào. Bấm Làm mới để kiểm tra thư mới.':'Bạn chưa gửi phản ánh nào.'));
+  const version=epoch;
+  for(const t of visible.slice(0,displayLimit)) {
+    const card=node('article',''), header=node('div',''), flag=node('span',statuses[t.status]);
+    card.className='ticket';
+    header.className='between';
+    flag.className='flag '+t.status;
+    header.append(node('h3',t.category),flag);
+    const sender=isAdmin()?(trial?labels[t.owner_id]:'Hộ '+t.owner_id.slice(0,8))+' · ':'';
+    const meta=node('p',sender+dates.format(new Date(t.created_at)));
+    meta.className='sub';
+    card.append(header,meta,node('strong',t.field_name),node('p',t.body));
+    if(!t.field_id) card.append(node('small','Ruộng đã xóa · Giữ lại nội dung phản ánh.'));
+    const hasField=isFarmer()&&locations.own.some(f=>f.id===t.field_id);
+    if((hasField || (isAdmin() && validPoint(t.shared_point))) && map) {
+      const go=node('button',isAdmin()?'Xem điểm được chia sẻ ↗':'Xem ruộng trên bản đồ ↗');
+      go.disabled=drawing;
+      go.onclick=()=>{if(epoch===version) viewTicket(t);};
+      card.append(go);
+    } else if(isAdmin() && !validPoint(t.shared_point)) {
+      card.append(node('p','Chủ ruộng không gửi kèm vị trí.'));
+    }
+    if(isFarmer() && validPoint(t.shared_point)) card.append(node('p','Đã gửi kèm một điểm trên bản đồ.'));
+    if(t.reply) {
+      const box=node('div','');
+      box.className='reply';
+      box.append(node('strong','Trả lời của quản trị viên'),node('p',t.reply),node('small',dates.format(new Date(t.updated_at))));
+      card.append(box);
+    }
+    if(isAdmin()) {
+      const details=node('details',''), form=node('form','');
+      const status=node('select',''), reply=node('textarea','');
+      for(const [value,label] of Object.entries(statuses)) status.add(new Option(label,value));
+      status.value=t.status==='new'?'handling':t.status;
+      reply.rows=3;
+      reply.maxLength=1200;
+      reply.value=t.reply||'';
+      reply.placeholder='Nhập nội dung để chủ ruộng xem trong mục Đã gửi';
+      const stateLabel=node('label','Trạng thái'),replyLabel=node('label','Trả lời chủ ruộng');
+      stateLabel.append(status);
+      replyLabel.append(reply);
+      const submit=node('button','Lưu và gửi cập nhật');
+      submit.className='primary wide';
+      submit.type='submit';
+      form.append(stateLabel,replyLabel,submit);
+      form.onsubmit=async e=>{
+        e.preventDefault();
+        if(version!==epoch || taskBusy || !isAdmin()) return;
+        const text=reply.value.trim();
+        if(status.value==='done' && !text) {
+          reportIssue('Hãy nhập lời trả lời trước khi đánh dấu đã giải quyết.');
+          reply.focus();
+          return;
+        }
+        submit.disabled=true;
+        await changeTicket(t,status.value,text);
+        submit.disabled=false;
+      };
+      details.append(node('summary',t.reply?'Sửa trả lời và trạng thái':'Trả lời và cập nhật'),form);
+      card.append(details);
+    }
+    list.append(card);
+  }
+}
+function commitTicket(item,text) {
+  mailRequest++;
+  el('refreshMail').disabled=false;
+  mailFailed=false;
+  tickets=tickets.filter(t=>t.id!==item.id);
+  tickets.unshift(item);
+  el('statusFilter').value='all';
+  displayLimit=10;
+  paintBar();
+  if(lastMode==='write') {
+    lastMode='list';
+    el('history').hidden=false;
+    el('newReport').hidden=true;
+    el('deskTitle').textContent='Phản ánh của tôi';
+    el('compose').setAttribute('aria-pressed','false');
+    el('sent').setAttribute('aria-pressed','true');
+  }
+  if(lastMode==='list') {
+    renderTickets();
+    note(text);
+    el('desk').scrollTop=0;
+  }
+}
+async function changeTicket(t,status,reply) {
+  if(!isAdmin() || taskBusy || !Object.hasOwn(statuses,status)) return;
+  const version=epoch;
+  taskBusy=true;
+  try {
+    let item;
+    if(trial) {
+      const data=readTrial();
+      const i=data.tickets.findIndex(row=>row.id===t.id && row.revision===t.revision);
+      if(i<0) throw Error('Đã thay đổi');
+      item={...data.tickets[i],reply,status,updated_at:new Date().toISOString(),revision:t.revision+1};
+      data.tickets[i]=item;
+      writeTrial(data);
+    } else {
+      item=await resultOf(db.from('lua_feedback').update({status,reply}).eq('id',t.id)
+        .eq('revision',t.revision).select(ticketColumns).single());
+    }
+    if(version===epoch) commitTicket(item,'Đã cập nhật. Chủ ruộng có thể xem trong mục Đã gửi.');
+  } catch {
+    if(version===epoch) reportIssue('Chưa lưu được. Kiểm tra mạng và quyền quản trị, rồi bấm Làm mới để xem bản mới nhất.');
+  } finally {
+    if(version===epoch) taskBusy=false;
+  }
+}
+el('reportForm').onsubmit=async e=>{
+  e.preventDefault();
+  if(!isFarmer() || taskBusy) return;
+  const f=locations.own.find(f=>f.id===el('whichField').value);
+  const body=el('bodyText').value.trim();
+  if(!f || !body) return reportIssue('Hãy chọn ruộng và mô tả sự việc.');
+  const data={field_id:f.id,field_name:f.name,category:el('category').value,body,
+    shared_point:el('sharePoint').checked?f.coords:null};
+  const version=epoch;
+  taskBusy=true;
+  el('send').disabled=true;
+  for(const id of ['bodyText','whichField','sharePoint','category']) el(id).disabled=true;
+  try {
+    let item;
+    if(trial) {
+      const saved=readTrial(),now=new Date().toISOString();
+      if(!saved.fields.some(r=>r.id===f.id && r.owner_id===user.id)) throw Error('Không có ruộng');
+      item={...data,id:makeId(),created_at:now,updated_at:now,reply:'',status:'new',revision:0,owner_id:user.id};
+      saved.tickets.unshift(item);
+      writeTrial(saved);
+    } else {
+      item=await resultOf(db.from('lua_feedback').insert(data).select(ticketColumns).single());
+    }
+    if(version!==epoch) return;
+    resetReport();
+    commitTicket(item,trial?'Đã gửi thử. Chọn Đổi vai → Quản trị viên để trả lời trên máy này.':'Đã gửi phản ánh. Mở Đã gửi để theo dõi câu trả lời.');
+  } catch {
+    if(version===epoch) reportIssue('Chưa gửi được. Kiểm tra kết nối và xem ruộng còn trong tài khoản không. Nội dung vẫn được giữ trong ô nhập.');
+  } finally {
+    if(version===epoch) {
+      taskBusy=el('send').disabled=false;
+      for(const id of ['bodyText','whichField','sharePoint','category']) el(id).disabled=false;
+    }
+  }
+};
+el('whichField').onchange=()=>{el('sharePoint').checked=false;};
+el('deskClose').onclick=()=>el('desk').close();
+el('desk').addEventListener('close',()=>{el('password').value='';});
+el('desk').addEventListener('click',e=>{
+  if(e.target===el('desk') && e.clientX<el('desk').getBoundingClientRect().left) el('desk').close();
+});
+el('switchHere').onclick=el('accountBtn').onclick=el('openLogin').onclick=accountPanel;
+el('compose').onclick=()=>mailPanel(true);
+el('sendIssue').onclick=el('quickReport').onclick=()=>mailPanel(true);
+el('toReports').onclick=el('inbox').onclick=el('sent').onclick=()=>mailPanel(false);
+el('refreshMail').onclick=()=>{note();return refreshTickets(true);};
+el('statusFilter').onchange=()=>{displayLimit=10;renderTickets();};
+el('more').onclick=()=>{displayLimit+=10;renderTickets();};
+el('myFields').onclick=()=>{
+  if(!isFarmer()) return;
+  if(!drawing && locations.own.length) selectLocation('own',group==='own'?selected:0);
+  else if(!drawing && map) setDrawing(true);
+  el('map').scrollIntoView({block:'center'});
+};
+el('startField').onclick=()=>{
+  el('desk').close();
+  if(isFarmer() && map && !drawing) setDrawing(true);
+  el('map').scrollIntoView({block:'center'});
+};
+
+function connectionFailure(message) {
+  accountError=message;
+  paintBar();
+  if(el('desk').open) accountPanel();
+}
+function initAccounts() {
+  el('storageInfo').textContent=trial?'Ruộng trên máy và hai hộ thử dùng bộ nhớ của trình duyệt. Người dùng chung máy có thể đọc chúng.':
+    'Ruộng được lưu trong tài khoản. Khi gửi phản ánh, bạn có thể chia sẻ riêng một điểm với quản trị viên.';
+  if(trial) {
+    for(const [id,roleId] of [['tryA','a'],['farmerA','a'],['tryB','b'],['farmerB','b'],['tryAdmin','admin'],['manager','admin']]) {
+      el(id).onclick=()=>applyAccount({id:roleId},true);
+    }
+    return;
+  }
+  if(!/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/i.test(SUPABASE_URL) || !SUPABASE_PUBLISHABLE_KEY.startsWith('sb_publishable_')) {
+    return connectionFailure('Cấu hình chưa đúng. Cần URL dự án và khóa công khai sb_publishable_.');
+  }
+  const sdk=document.createElement('script');
+  sdk.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+  sdk.onerror=()=>connectionFailure('Dịch vụ đăng nhập chưa tải được. Hãy kiểm tra mạng rồi mở lại trang.');
+  sdk.onload=()=>{
+    try {
+      const tabKey='lua-tab-'+new URL(SUPABASE_URL).hostname;
+      let tab=sessionStorage.getItem(tabKey);
+      if(!tab) {
+        tab=crypto.randomUUID();
+        sessionStorage.setItem(tabKey,tab);
+      }
+      db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{
+        auth:{storage:sessionStorage,storageKey:'lua-'+tab,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}
+      });
+      db.auth.onAuthStateChange((event,session)=>{
+        const next=session?.user||null;
+        const uid=next?.id||'';
+        if(uid===sessionId && event!=='INITIAL_SESSION') return;
+        sessionUser=next;
+        sessionId=uid;
+        const current=next;
+        setTimeout(()=>{
+          if(sessionUser!==current) return;
+          if(!next && !user) {
+            if(el('desk').open && !authBusy) accountPanel();
+            return;
+          }
+          applyAccount(next,true);
+        },0);
+      });
+      if(el('desk').open) accountPanel();
+    } catch {
+      db=null;
+      connectionFailure('Chưa mở được phiên đăng nhập. Hãy cho phép bộ nhớ của trang rồi tải lại.');
+    }
+  };
+  document.head.append(sdk);
+}
+el('authForm').onsubmit=async e=>{
+  e.preventDefault();
+  if(trial || !db || user || authBusy) return;
+  const email=el('email').value.trim(),password=el('password').value;
+  const signup=e.submitter===el('register');
+  if(signup && password.length<8) return reportIssue('Hãy dùng mật khẩu có ít nhất 8 ký tự.');
+  authBusy=el('register').disabled=el('signIn').disabled=true;
+  note('Đang kết nối…');
+  try {
+    const response=signup?await db.auth.signUp({email,password}):await db.auth.signInWithPassword({email,password});
+    if(response.error) throw response.error;
+    if(!user) note(signup && !response.data.session?
+      'Nếu đăng ký thành công, hãy mở email để xác nhận rồi đăng nhập. Nếu đã có tài khoản, hãy chọn Đăng nhập.':'Đang mở tài khoản…');
+  } catch {
+    if(!user) reportIssue(signup?'Chưa đăng ký được. Hãy kiểm tra email, độ mạnh mật khẩu và thử lại sau.':
+      'Chưa đăng nhập được. Kiểm tra email, mật khẩu, kết nối và việc xác nhận email.');
+  } finally {
+    el('password').value='';
+    authBusy=el('register').disabled=el('signIn').disabled=false;
+  }
+};
+el('reloadAccount').onclick=()=>{
+  if(!trial && sessionUser) return applyAccount(sessionUser,true);
+};
+el('logout').onclick=async()=>{
+  if(trial) return applyAccount(null);
+  if(!db || !user) return;
+  el('logout').disabled=true;
+  try {
+    const {error}=await db.auth.signOut({scope:'local'});
+    if(error) throw error;
+    sessionId='';
+    sessionUser=null;
+    resetWorkspace(null);
+  } catch {
+    reportIssue('Chưa đăng xuất được. Hãy thử lại khi có mạng hoặc đóng thẻ này nếu đang dùng máy chung.');
+  } finally {el('logout').disabled=false;}
+};
+
+// Kiểm tra khi đang xem bản đồ. Giữ nguyên nội dung người dùng đang soạn trong hộp thư.
+function checkInbox() {
+  if(document.hidden || el('desk').open || taskBusy || el('refreshMail').disabled || !(isAdmin() || isFarmer())) return;
+  refreshTickets(false,true);
+}
+setInterval(checkInbox,120000);
+window.addEventListener('online',checkInbox);
+window.addEventListener('storage',e=>{if(trial && e.key===trialKey) checkInbox();});
 initMap();
-selectLocation('nam');
+resetWorkspace(null);
+initAccounts();
 </script>
 </body>
 </html>
